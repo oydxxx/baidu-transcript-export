@@ -1,0 +1,4 @@
+interface:
+  display_name: "百度网盘文稿导出"
+  short_description: "批量识别、确认并导出百度网盘当前文件夹中的全部视频文稿"
+  default_prompt: "使用 $baidu-transcript-export 导出当前百度网盘文件夹中所有视频文稿。"

@@ -1,0 +1,11 @@
+{
+  "name": "baidu-transcript-export-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Codex skill for verified batch export of Baidu Netdisk video transcripts",
+  "scripts": {
+    "test": "node tests/internals.test.mjs",
+    "check": "node --check skill/scripts/baidu-transcript-batch.mjs"
+  }
+}
+

@@ -1,0 +1,61 @@
+---
+name: baidu-transcript-export
+description: Batch-export generated transcripts for every video in the currently open Baidu Netdisk Mac folder. Use when the user asks to 导出文稿、批量导出视频文稿、处理当前百度网盘文件夹、继续导出剩余文稿, or retry videos whose transcript/export was not ready.
+---
+
+# 百度网盘视频文稿导出
+
+Use the bundled deterministic script and the Computer Use skill. This workflow operates the Baidu Netdisk Mac client; do not replace it with browser automation or raw mouse scripting.
+
+## Required setup
+
+1. Read and follow the available `computer-use:computer-use` skill before any UI action.
+2. Use `node_repl` plus the plugin-owned Computer Use runtime for all Mac interaction.
+3. Add the bundled workspace Node dependency directory when `sharp` is not importable, then import `sharp` dynamically.
+4. Import `scripts/baidu-transcript-batch.mjs` by absolute `file://` URL. Pass `sky`, `sharp`, and app bundle ID `com.baidu.BaiduNetdisk-mac`.
+
+## Choose the correct starting video
+
+For a request covering the whole current folder, start at the beginning of the player sequence, not merely the currently visible or selected video.
+
+- If the file-list window is open, inspect the accessibility tree, scroll the file list to its bottom when the folder is sorted in descending numeric order, refresh state, and open the lowest/first lesson video. The player sequence normally advances upward numerically (01 → 02 → 03...).
+- If a player is already open mid-sequence, inspect `选集 查看全部`. If the current item is not the first lesson, close only the player window, return to the same folder, and open the first lesson.
+- Refresh app state immediately before every accessibility-index click. Never reuse stale indices.
+- Ignore folders and non-video files when selecting the starting item.
+
+## Run the batch
+
+Create a report path under the current task's `outputs/` directory, then call:
+
+```js
+await batch.runBaiduTranscriptBatch({
+  sky,
+  sharp,
+  app: "com.baidu.BaiduNetdisk-mac",
+  maxVideos: 200,
+  logPath: reportPath,
+  onProgress: (event) => nodeRepl.write(`${JSON.stringify(event)}\n`),
+});
+```
+
+Use a long enough tool timeout for the folder size and keep the user updated at least once per minute. Do not pause the video and do not wait for video buffering.
+
+## Non-negotiable click boundaries
+
+- Treat only entries between `选集 查看全部` and `精选` as videos in scope.
+- Never click anything in `精选`.
+- Open `文稿` only when both checks pass: the complete five-tab visual template matches, and accessibility text contains the ordered sequence `视频、笔记、AI看、课件、文稿`.
+- Confirm the `aidraft?fsid=` frame before locating export controls.
+- Match the combined export-and-copy template and click its left icon. Never click the right copy icon.
+- Count success only after accessibility text contains `正在导出至视频所在文件夹` or `已导出至视频所在文件夹`.
+
+## Interpret results
+
+- `exported`: confirmed export to the video's Baidu Netdisk folder.
+- `transcript_generating`: Baidu reports `文稿生成中` or an estimated 5–20 minute wait. Continue processing other videos and report this item as pending; retry it later if the user asks to finish pending items.
+- `transcript_not_verified`: the five-tab transcript entry or the transcript frame did not become available. Do not guess-click.
+- `export_icon_not_found`: no trustworthy export/copy toolbar match appeared.
+- `export_click_not_confirmed`: a click occurred but Baidu did not show its export confirmation. Do not report success.
+
+At completion, report totals for exported, generating, unverified, icon-not-found, and unconfirmed items. Link the JSON report when it is saved in the task's user-facing `outputs/` directory.
+
