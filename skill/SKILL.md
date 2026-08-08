@@ -5,14 +5,22 @@ description: Batch-export generated transcripts for every video in the currently
 
 # 百度网盘视频文稿导出
 
-Use the bundled deterministic script and the Computer Use skill. This workflow operates the Baidu Netdisk Mac client; do not replace it with browser automation or raw mouse scripting.
+Use an available macOS Computer Use capability. This workflow operates the Baidu Netdisk Mac client; do not replace it with browser automation.
 
-## Required setup
+## Capability check
 
-1. Read and follow the available `computer-use:computer-use` skill before any UI action.
-2. Use `node_repl` plus the plugin-owned Computer Use runtime for all Mac interaction.
-3. Add the bundled workspace Node dependency directory when `sharp` is not importable, then import `sharp` dynamically.
+Before any UI action, verify that the current Agent can inspect a macOS app state, read screenshots or accessibility text, and click elements or coordinates. If these capabilities are unavailable, explain that installation succeeded but desktop execution requires a Computer Use-enabled Agent; do not claim to have exported anything.
+
+### Codex Desktop adapter
+
+1. Read and follow the available `computer-use:computer-use` skill.
+2. Use `node_repl` plus the plugin-owned Computer Use runtime for Mac interaction.
+3. Import `sharp` dynamically, adding the bundled workspace dependency directory when needed.
 4. Import `scripts/baidu-transcript-batch.mjs` by absolute `file://` URL. Pass `sky`, `sharp`, and app bundle ID `com.baidu.BaiduNetdisk-mac`.
+
+### Other Computer Use-enabled Agents
+
+Follow the same verified workflow and click boundaries below using the Agent's native desktop-control tool. Treat `scripts/baidu-transcript-batch.mjs` as the tested Codex adapter and behavioral reference; do not assume its `sky` dependency exists outside Codex.
 
 ## Choose the correct starting video
 
@@ -23,7 +31,7 @@ For a request covering the whole current folder, start at the beginning of the p
 - Refresh app state immediately before every accessibility-index click. Never reuse stale indices.
 - Ignore folders and non-video files when selecting the starting item.
 
-## Run the batch
+## Run the Codex batch adapter
 
 Create a report path under the current task's `outputs/` directory, then call:
 
@@ -58,4 +66,3 @@ Use a long enough tool timeout for the folder size and keep the user updated at 
 - `export_click_not_confirmed`: a click occurred but Baidu did not show its export confirmation. Do not report success.
 
 At completion, report totals for exported, generating, unverified, icon-not-found, and unconfirmed items. Link the JSON report when it is saved in the task's user-facing `outputs/` directory.
-

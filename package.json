@@ -1,11 +1,40 @@
 {
-  "name": "baidu-transcript-export-skill",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Codex skill for verified batch export of Baidu Netdisk video transcripts",
+  "name": "baidu-transcript-export",
+  "version": "1.1.0",
+  "description": "Portable Agent Skill for verified batch export of Baidu Netdisk video transcripts",
+  "type": "module",
+  "bin": {
+    "baidu-transcript-export": "bin/baidu-transcript-export.mjs"
+  },
+  "files": [
+    "bin/",
+    "skill/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oydxxx/baidu-transcript-export.git"
+  },
+  "homepage": "https://github.com/oydxxx/baidu-transcript-export#readme",
+  "bugs": {
+    "url": "https://github.com/oydxxx/baidu-transcript-export/issues"
+  },
+  "keywords": [
+    "agent-skills",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "baidu-netdisk",
+    "transcript"
+  ],
   "scripts": {
-    "test": "node tests/internals.test.mjs",
-    "check": "node --check skill/scripts/baidu-transcript-batch.mjs"
-  }
+    "test": "node tests/internals.test.mjs && node tests/installer.test.mjs",
+    "check": "node --check skill/scripts/baidu-transcript-batch.mjs && node --check bin/baidu-transcript-export.mjs",
+    "prepublishOnly": "npm test && npm run check"
+  },
+  "license": "UNLICENSED"
 }
-
