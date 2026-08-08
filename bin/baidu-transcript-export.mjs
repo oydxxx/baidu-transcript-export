@@ -6,13 +6,13 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKILL_NAME = "baidu-transcript-export";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL_SOURCE = join(PACKAGE_ROOT, "skill");
 
 const AGENTS = {
   universal: {
-    label: "Agent Skills open standard",
+    label: "通用 Agent Skills（豆包 / TRAE SOLO）",
     global: [".agents", "skills"],
     project: [".agents", "skills"],
   },
@@ -41,6 +41,52 @@ const AGENTS = {
     global: [".gemini", "antigravity", "skills"],
     project: [".agent", "skills"],
   },
+  trae: {
+    label: "TRAE IDE",
+    global: [".trae", "skills"],
+    project: [".trae", "skills"],
+  },
+  qwen: {
+    label: "Qwen Code（通义千问）",
+    global: [".qwen", "skills"],
+    project: [".qwen", "skills"],
+  },
+  iflow: {
+    label: "iFlow CLI（心流）",
+    global: [".iflow", "skills"],
+    project: [".iflow", "skills"],
+  },
+  qoder: {
+    label: "Qoder",
+    global: [".qoder", "skills"],
+    project: [".qoder", "skills"],
+  },
+  kimi: {
+    label: "Kimi Code CLI",
+    global: [".kimi-code", "skills"],
+    project: [".kimi-code", "skills"],
+  },
+  codebuddy: {
+    label: "腾讯 CodeBuddy",
+    global: [".codebuddy", "skills"],
+    project: [".codebuddy", "skills"],
+  },
+  workbuddy: {
+    label: "腾讯 WorkBuddy",
+    global: [".workbuddy", "skills"],
+    project: [".workbuddy", "skills"],
+  },
+};
+
+const AGENT_ALIASES = {
+  doubao: "universal",
+  "trae-solo": "universal",
+};
+
+const AGENT_GROUPS = {
+  all: Object.keys(AGENTS),
+  cn: ["universal", "trae", "qwen", "iflow", "qoder", "kimi", "codebuddy", "workbuddy"],
+  domestic: ["universal", "trae", "qwen", "iflow", "qoder", "kimi", "codebuddy", "workbuddy"],
 };
 
 function usage() {
@@ -50,7 +96,7 @@ Usage:
   npx baidu-transcript-export [install] [options]
 
 Options:
-  --agent <name[,name]>  all（默认）、universal、codex、claude、cursor、opencode、antigravity
+  --agent <name[,name]>  all（默认）、cn（国内 Agent）或具体 Agent 名称
   --scope <scope>        global（默认）或 project
   --dir <path>           安装到自定义技能根目录
   --force                覆盖已有同名技能
@@ -61,6 +107,8 @@ Options:
 
 Examples:
   npx baidu-transcript-export
+  npx baidu-transcript-export --agent cn
+  npx baidu-transcript-export --agent qwen,iflow,qoder,codebuddy
   npx baidu-transcript-export --agent codex,claude
   npx baidu-transcript-export --scope project --agent universal
   npx baidu-transcript-export --dir ~/.my-agent/skills
@@ -115,10 +163,18 @@ function parseArgs(argv) {
 }
 
 function selectedAgents(names) {
-  if (names.includes("all")) return Object.keys(AGENTS);
-  const unknown = names.filter((name) => !AGENTS[name]);
+  const selected = [];
+  const unknown = [];
+  for (const name of names) {
+    if (AGENT_GROUPS[name]) selected.push(...AGENT_GROUPS[name]);
+    else {
+      const canonical = AGENT_ALIASES[name] ?? name;
+      if (AGENTS[canonical]) selected.push(canonical);
+      else unknown.push(name);
+    }
+  }
   if (unknown.length) throw new Error(`不支持的 Agent：${unknown.join(", ")}`);
-  return [...new Set(names)];
+  return [...new Set(selected)];
 }
 
 function destinations(options) {
@@ -159,6 +215,10 @@ async function main() {
   if (options.version) return console.log(VERSION);
   if (options.listAgents) {
     for (const [name, value] of Object.entries(AGENTS)) console.log(`${name}\t${value.label}`);
+    for (const [name, target] of Object.entries(AGENT_ALIASES)) {
+      console.log(`${name}\t${AGENTS[target].label}（别名）`);
+    }
+    console.log("cn\t国内 Agent 一键安装分组");
     return;
   }
 

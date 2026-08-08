@@ -29,7 +29,18 @@ try {
     cwd: root,
   });
   assert.equal(dryRun.status, 0, dryRun.stderr);
-  assert.equal((dryRun.stdout.match(/\(dry-run\)/g) ?? []).length, 6);
+  assert.equal((dryRun.stdout.match(/\(dry-run\)/g) ?? []).length, 13);
+
+  const chinaDryRun = spawnSync(process.execPath, [bin.pathname, "--agent", "cn", "--dry-run"], {
+    encoding: "utf8",
+  });
+  assert.equal(chinaDryRun.status, 0, chinaDryRun.stderr);
+  assert.equal((chinaDryRun.stdout.match(/\(dry-run\)/g) ?? []).length, 8);
+  assert.match(chinaDryRun.stdout, /Qwen Code/);
+  assert.match(chinaDryRun.stdout, /iFlow CLI/);
+  assert.match(chinaDryRun.stdout, /TRAE IDE/);
+  assert.match(chinaDryRun.stdout, /腾讯 CodeBuddy/);
+  assert.match(chinaDryRun.stdout, /腾讯 WorkBuddy/);
 
   const allHome = join(root, "all-home");
   await mkdir(allHome);
@@ -45,6 +56,13 @@ try {
     [".cursor", "skills"],
     [".config", "opencode", "skills"],
     [".gemini", "antigravity", "skills"],
+    [".trae", "skills"],
+    [".qwen", "skills"],
+    [".iflow", "skills"],
+    [".qoder", "skills"],
+    [".kimi-code", "skills"],
+    [".codebuddy", "skills"],
+    [".workbuddy", "skills"],
   ];
   for (const segments of expectedGlobalRoots) {
     const installedSkill = await readFile(
@@ -53,6 +71,14 @@ try {
     );
     assert.match(installedSkill, /name: baidu-transcript-export/);
   }
+
+  const aliases = spawnSync(
+    process.execPath,
+    [bin.pathname, "--agent", "doubao,trae-solo,workbuddy", "--dry-run"],
+    { encoding: "utf8" },
+  );
+  assert.equal(aliases.status, 0, aliases.stderr);
+  assert.equal((aliases.stdout.match(/\(dry-run\)/g) ?? []).length, 2);
 
   const badAgent = spawnSync(process.execPath, [bin.pathname, "--agent", "unknown"], {
     encoding: "utf8",
