@@ -1,6 +1,6 @@
 # 百度网盘视频文稿导出
 
-我是一个用于 Codex Desktop 的百度网盘自动化技能。
+我是一个遵循 Agent Skills 开放格式的百度网盘自动化技能，可以安装到多种 Agent 中。
 
 当你在百度网盘 Mac 客户端里存着一整套课程视频，逐条打开、进入“文稿”、点击“导出”已经变成重复劳动时，你可以雇用我把当前文件夹从第一条处理到最后一条，并为每一次成功导出留下可核对的结果。
 
@@ -27,30 +27,64 @@
 ## 使用条件
 
 - macOS
-- Codex Desktop
 - 已安装并登录百度网盘 Mac 客户端
-- Codex 可使用 Computer Use 能力
+- 使用的 Agent 具备 macOS 桌面控制、截图识别和点击能力
 - 百度网盘当前界面已打开目标文件夹，或已经打开该文件夹中的视频
+
+技能的安装和发现可以跨 Agent；实际操作百度网盘桌面客户端仍需要 Agent 提供 Computer Use 能力。目前完整自动化脚本已在 Codex Desktop 上验证。缺少桌面控制能力时，Agent 应明确提示运行条件，不会把“已安装技能”误报为“已经完成导出”。
 
 ## 安装
 
 ```bash
-git clone https://github.com/oydxxx/baidu-transcript-export.git
-mkdir -p ~/.codex/skills/baidu-transcript-export
-cp -R baidu-transcript-export/skill/. ~/.codex/skills/baidu-transcript-export/
+npx baidu-transcript-export
 ```
 
-重新打开 Codex 任务后，技能会显示为 `$baidu-transcript-export`。
+默认会安装到所有已适配的全局技能目录；已有同名技能会被安全跳过。更新时使用：
+
+```bash
+npx baidu-transcript-export --force
+```
+
+### 指定 Agent
+
+```bash
+npx baidu-transcript-export --agent codex
+npx baidu-transcript-export --agent claude,cursor
+npx baidu-transcript-export --agent opencode
+```
+
+| Agent | 全局目录 | 项目目录 |
+|---|---|---|
+| 通用 Agent Skills | `~/.agents/skills/` | `.agents/skills/` |
+| OpenAI Codex | `~/.codex/skills/` | `.codex/skills/` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Cursor | `~/.cursor/skills/` | `.cursor/skills/` |
+| OpenCode | `~/.config/opencode/skills/` | `.opencode/skills/` |
+| Google Antigravity | `~/.gemini/antigravity/skills/` | `.agent/skills/` |
+
+项目级安装：
+
+```bash
+npx baidu-transcript-export --scope project
+```
+
+预览目标而不写入文件：
+
+```bash
+npx baidu-transcript-export --dry-run
+```
+
+重新打开 Agent 会话后，技能会显示为 `baidu-transcript-export`。
 
 ## 一句话调用
 
-先在百度网盘中打开目标文件夹，然后告诉 Codex：
+先在百度网盘中打开目标文件夹，然后告诉 Agent：
 
 ```text
 使用 $baidu-transcript-export 导出当前百度网盘文件夹中所有视频文稿。
 ```
 
-Codex 会从第一条视频开始执行，持续报告进度，并在最后给出成功与待处理项目的统计。
+具备桌面控制能力的 Agent 会从第一条视频开始执行，持续报告进度，并在最后给出成功与待处理项目的统计。
 
 ## 结果状态
 
@@ -73,7 +107,10 @@ skill/
     ├── video-tabs-toolbar.png
     └── export-copy-toolbar.png
 tests/
-└── internals.test.mjs
+├── internals.test.mjs
+└── installer.test.mjs
+bin/
+└── baidu-transcript-export.mjs
 ```
 
 ## 验证
@@ -85,3 +122,6 @@ npm run check
 
 当前识别模板针对百度网盘 Mac 客户端深色播放器界面制作。百度网盘大幅修改界面后，可能需要更新 `skill/assets/` 中的模板。
 
+## 标准与兼容性
+
+技能目录遵循 [Agent Skills 规范](https://agentskills.io/specification)：以 `SKILL.md` 为入口，并按需携带 `scripts/` 与 `assets/`。OpenCode 官方文档明确支持 `.opencode/skills/`、`.claude/skills/` 和 `.agents/skills/`；Cursor 也将 Agent Skills 作为开放格式支持。安装器同时写入各 Agent 的原生目录，以降低不同版本之间的发现差异。
