@@ -51,16 +51,27 @@ npx baidu-transcript-export --force
 npx baidu-transcript-export --agent codex
 npx baidu-transcript-export --agent claude,cursor
 npx baidu-transcript-export --agent opencode
+npx baidu-transcript-export --agent cn
+npx baidu-transcript-export --agent qwen,iflow,qoder,codebuddy
 ```
+
+`--agent cn` 会一次安装到国内 Agent 的已适配入口；`domestic` 是同义分组。豆包和 TRAE SOLO 共同使用通用 `.agents/skills`；TRAE IDE、腾讯 WorkBuddy 与 CodeBuddy 使用各自的原生技能目录。安装器会自动去重，不会向同一路径重复写入。
 
 | Agent | 全局目录 | 项目目录 |
 |---|---|---|
-| 通用 Agent Skills | `~/.agents/skills/` | `.agents/skills/` |
+| 通用 Agent Skills（豆包 / TRAE SOLO） | `~/.agents/skills/` | `.agents/skills/` |
 | OpenAI Codex | `~/.codex/skills/` | `.codex/skills/` |
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` |
 | Cursor | `~/.cursor/skills/` | `.cursor/skills/` |
 | OpenCode | `~/.config/opencode/skills/` | `.opencode/skills/` |
 | Google Antigravity | `~/.gemini/antigravity/skills/` | `.agent/skills/` |
+| TRAE IDE | `~/.trae/skills/` | `.trae/skills/` |
+| Qwen Code（通义千问） | `~/.qwen/skills/` | `.qwen/skills/` |
+| iFlow CLI（心流） | `~/.iflow/skills/` | `.iflow/skills/` |
+| Qoder | `~/.qoder/skills/` | `.qoder/skills/` |
+| Kimi Code CLI | `~/.kimi-code/skills/` | `.kimi-code/skills/` |
+| 腾讯 CodeBuddy | `~/.codebuddy/skills/` | `.codebuddy/skills/` |
+| 腾讯 WorkBuddy | `~/.workbuddy/skills/` | `.workbuddy/skills/` |
 
 项目级安装：
 
@@ -124,4 +135,4 @@ npm run check
 
 ## 标准与兼容性
 
-技能目录遵循 [Agent Skills 规范](https://agentskills.io/specification)：以 `SKILL.md` 为入口，并按需携带 `scripts/` 与 `assets/`。OpenCode 官方文档明确支持 `.opencode/skills/`、`.claude/skills/` 和 `.agents/skills/`；Cursor 也将 Agent Skills 作为开放格式支持。安装器同时写入各 Agent 的原生目录，以降低不同版本之间的发现差异。
+技能目录遵循 [Agent Skills 规范](https://agentskills.io/specification)：以 `SKILL.md` 为入口，并按需携带 `scripts/` 与 `assets/`。国内适配复用了已发布项目 `@oydxxx/compound-knowledge` 对 WorkBuddy/CodeBuddy、TRAE SOLO 和通用 Agents 的真实安装经验，并补充 Qwen Code、iFlow CLI、Qoder 与 Kimi Code CLI 的原生技能目录。安装器同时写入各 Agent 的发现目录，以降低不同版本之间的发现差异。

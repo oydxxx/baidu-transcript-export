@@ -1,6 +1,6 @@
 {
   "name": "baidu-transcript-export",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Portable Agent Skill for verified batch export of Baidu Netdisk video transcripts",
   "type": "module",
   "bin": {
@@ -28,6 +28,13 @@
     "claude-code",
     "cursor",
     "opencode",
+    "qwen-code",
+    "iflow-cli",
+    "qoder",
+    "kimi-code",
+    "codebuddy",
+    "trae-solo",
+    "doubao",
     "baidu-netdisk",
     "transcript"
   ],
