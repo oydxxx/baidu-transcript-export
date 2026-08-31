@@ -1,7 +1,7 @@
 {
   "name": "baidu-transcript-export",
-  "version": "1.2.0",
-  "description": "Portable Agent Skill for verified batch export of Baidu Netdisk video transcripts",
+  "version": "1.2.1",
+  "description": "Codex skill for verified batch export of Baidu Netdisk video transcripts on macOS",
   "type": "module",
   "bin": {
     "baidu-transcript-export": "bin/baidu-transcript-export.mjs"
@@ -9,7 +9,8 @@
   "files": [
     "bin/",
     "skill/",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=18"

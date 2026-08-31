@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKILL_NAME = "baidu-transcript-export";
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL_SOURCE = join(PACKAGE_ROOT, "skill");
 
@@ -96,7 +96,7 @@ Usage:
   npx baidu-transcript-export [install] [options]
 
 Options:
-  --agent <name[,name]>  all（默认）、cn（国内 Agent）或具体 Agent 名称
+  --agent <name[,name]>  codex（默认，正式支持）、all、cn 或具体 Agent 名称
   --scope <scope>        global（默认）或 project
   --dir <path>           安装到自定义技能根目录
   --force                覆盖已有同名技能
@@ -119,7 +119,8 @@ function parseArgs(argv) {
   const args = [...argv];
   if (args[0] === "install") args.shift();
   const options = {
-    agents: ["all"],
+    agents: ["codex"],
+    agentExplicit: false,
     scope: "global",
     customDir: null,
     force: false,
@@ -139,6 +140,7 @@ function parseArgs(argv) {
     else if (arg === "--agent") {
       const value = args[++index];
       if (!value) throw new Error("--agent 需要一个值");
+      options.agentExplicit = true;
       options.agents = value.split(",").map((item) => item.trim()).filter(Boolean);
     } else if (arg === "--scope") {
       const value = args[++index];
@@ -156,7 +158,7 @@ function parseArgs(argv) {
   if (!["global", "project"].includes(options.scope)) {
     throw new Error("--scope 只能是 global 或 project");
   }
-  if (options.customDir && options.agents.some((name) => name !== "all")) {
+  if (options.customDir && options.agentExplicit) {
     throw new Error("--dir 与 --agent 不能同时使用");
   }
   return options;
@@ -232,6 +234,9 @@ async function main() {
   }
   if (results.some(({ status }) => status === "skipped")) {
     console.log("已有安装未被覆盖；如需更新，请追加 --force。");
+  }
+  if (options.agents.includes("all") || options.agents.some((agent) => agent !== "codex")) {
+    console.log("提示：除 Codex Desktop 外的安装入口属于实验性兼容，桌面自动化能力需自行验证。");
   }
   console.log("完成。新建 Agent 会话后即可发现 baidu-transcript-export 技能。");
 }

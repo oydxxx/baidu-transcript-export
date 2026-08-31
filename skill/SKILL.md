@@ -5,6 +5,8 @@ description: Batch-export generated transcripts for every video in the currently
 
 # 百度网盘视频文稿导出
 
+> 当前正式支持路径：macOS + 百度网盘 Mac 客户端 + 具备 Computer Use 的 Codex Desktop。其他 Agent 的安装入口属于实验性兼容，不能据此推断桌面执行可用。
+
 Use an available macOS Computer Use capability. This workflow operates the Baidu Netdisk Mac client; do not replace it with browser automation.
 
 ## Capability check
@@ -17,6 +19,7 @@ Before any UI action, verify that the current Agent can inspect a macOS app stat
 2. Use `node_repl` plus the plugin-owned Computer Use runtime for Mac interaction.
 3. Import `sharp` dynamically, adding the bundled workspace dependency directory when needed.
 4. Import `scripts/baidu-transcript-batch.mjs` by absolute `file://` URL. Pass `sky`, `sharp`, and app bundle ID `com.baidu.BaiduNetdisk-mac`.
+5. Before processing, run the exported `validateRuntime({ sky, sharp, app })` preflight. If it fails, stop and show the missing capability; do not start a partial batch.
 
 ### Other Computer Use-enabled Agents
 
@@ -59,7 +62,7 @@ Use a long enough tool timeout for the folder size and keep the user updated at 
 
 ## Interpret results
 
-- `exported`: confirmed export to the video's Baidu Netdisk folder.
+- `exported`: Baidu showed its export confirmation. This is a UI confirmation, not proof that a file has been independently inspected; if the host can inspect the destination folder, perform that check before reporting the file as ready.
 - `transcript_generating`: Baidu reports `文稿生成中` or an estimated 5–20 minute wait. Continue processing other videos and report this item as pending; retry it later if the user asks to finish pending items.
 - `transcript_not_verified`: the five-tab transcript entry or the transcript frame did not become available. Do not guess-click.
 - `export_icon_not_found`: no trustworthy export/copy toolbar match appeared.

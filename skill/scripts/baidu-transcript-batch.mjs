@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -484,7 +484,23 @@ async function moveToNextSelection(options, previousTitle) {
 
 async function saveReport(logPath, report) {
   if (!logPath) return;
+  await mkdir(dirname(logPath), { recursive: true });
   await writeFile(logPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+}
+
+export function validateRuntime(userOptions = {}, runtime = { platform: process.platform }) {
+  const missing = [];
+  if (runtime.platform !== "darwin") missing.push("macOS");
+  if (typeof userOptions.sky?.get_app_state !== "function") missing.push("Computer Use sky.get_app_state");
+  if (typeof userOptions.sky?.click !== "function") missing.push("Computer Use sky.click");
+  if (typeof userOptions.sharp !== "function") missing.push("sharp");
+  if (userOptions.app && userOptions.app !== DEFAULTS.app) {
+    missing.push(`百度网盘 Mac 客户端 app=${DEFAULTS.app}`);
+  }
+  if (missing.length) {
+    throw new Error(`运行前检查未通过：缺少或不兼容 ${missing.join("、")}。请先安装/授权后重试。`);
+  }
+  return { ok: true, platform: runtime.platform, app: userOptions.app || DEFAULTS.app };
 }
 
 /**
@@ -497,6 +513,7 @@ export async function runBaiduTranscriptBatch(userOptions) {
   if (!userOptions?.sky) throw new Error("必须传入 Computer Use 的 sky 对象");
 
   const options = { ...DEFAULTS, ...userOptions };
+  validateRuntime(options);
   options.exportIconOffset = {
     ...DEFAULTS.exportIconOffset,
     ...(userOptions.exportIconOffset ?? {}),
@@ -523,10 +540,29 @@ export async function runBaiduTranscriptBatch(userOptions) {
       seen.add(title);
       notify({ type: "processing", index: count + 1, title });
 
-      const result = await processCurrentVideo(options);
+      let result;
+      try {
+        result = await processCurrentVideo(options);
+      } catch (error) {
+        result = {
+          title,
+          status: "error",
+          error: error instanceof Error ? error.message : String(error),
+        };
+        try {
+          await ensureVideoSelection(options);
+        } catch (recoveryError) {
+          report.stopReason = "error_recovery_failed";
+          report.error = recoveryError instanceof Error
+            ? recoveryError.message
+            : String(recoveryError);
+        }
+      }
       report.results.push(result);
       notify({ type: "result", ...result });
       await saveReport(options.logPath, report);
+
+      if (report.stopReason) break;
 
       if (count + 1 >= options.maxVideos) {
         report.stopReason = "max_videos_reached";
@@ -549,9 +585,6 @@ export async function runBaiduTranscriptBatch(userOptions) {
   report.summary = {
     total: report.results.length,
     exported: report.results.filter((item) => item.status === "exported").length,
-    noTranscriptTab: report.results.filter(
-      (item) => item.status === "no_transcript_tab",
-    ).length,
     transcriptNotVerified: report.results.filter(
       (item) => item.status === "transcript_not_verified",
     ).length,
@@ -564,6 +597,7 @@ export async function runBaiduTranscriptBatch(userOptions) {
     exportClickNotConfirmed: report.results.filter(
       (item) => item.status === "export_click_not_confirmed",
     ).length,
+    errors: report.results.filter((item) => item.status === "error").length,
   };
   await saveReport(options.logPath, report);
   return report;

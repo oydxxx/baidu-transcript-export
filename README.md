@@ -1,5 +1,7 @@
 # 百度网盘视频文稿导出
 
+> 正式支持路径：macOS + 百度网盘 Mac 客户端 + 具备 Computer Use 的 Codex Desktop。其他 Agent 的安装入口属于实验性兼容。
+
 我是一个遵循 Agent Skills 开放格式的百度网盘自动化技能，可以安装到多种 Agent 中。
 
 当你在百度网盘 Mac 客户端里存着一整套课程视频，逐条打开、进入“文稿”、点击“导出”已经变成重复劳动时，你可以雇用我把当前文件夹从第一条处理到最后一条，并为每一次成功导出留下可核对的结果。
@@ -11,7 +13,7 @@
 - 从当前文件夹的第一条视频开始，沿播放器“选集”处理到末尾。
 - 视频进入播放页后直接点击“文稿”，无需暂停，也不等待视频缓冲。
 - 文稿通常在 3–5 秒内出现；出现后识别并点击左侧导出图标。
-- 只有百度网盘显示“正在导出至视频所在文件夹”或“已导出至视频所在文件夹”，才记录为成功。
+- 只有百度网盘显示“正在导出至视频所在文件夹”或“已导出至视频所在文件夹”，才记录为 `exported`。这是 UI 确认，不等同于已独立检查目标文件存在。
 - 输出 JSON 报告，区分成功、生成中、文稿未出现、导出图标未找到和导出未确认。
 
 ## 为什么可以放心交给我
@@ -39,7 +41,7 @@
 npx baidu-transcript-export
 ```
 
-默认会安装到所有已适配的全局技能目录；已有同名技能会被安全跳过。更新时使用：
+默认只安装到 Codex 的全局技能目录；已有同名技能会被安全跳过。更新时使用：
 
 ```bash
 npx baidu-transcript-export --force
@@ -55,7 +57,7 @@ npx baidu-transcript-export --agent cn
 npx baidu-transcript-export --agent qwen,iflow,qoder,codebuddy
 ```
 
-`--agent cn` 会一次安装到国内 Agent 的已适配入口；`domestic` 是同义分组。豆包和 TRAE SOLO 共同使用通用 `.agents/skills`；TRAE IDE、腾讯 WorkBuddy 与 CodeBuddy 使用各自的原生技能目录。安装器会自动去重，不会向同一路径重复写入。
+`--agent cn` 会一次安装到国内 Agent 的实验性兼容入口；`domestic` 是同义分组。安装器会自动去重，不会向同一路径重复写入。只有 Codex Desktop 的完整桌面自动化路径属于正式支持。
 
 | Agent | 全局目录 | 项目目录 |
 |---|---|---|
@@ -73,11 +75,13 @@ npx baidu-transcript-export --agent qwen,iflow,qoder,codebuddy
 | 腾讯 CodeBuddy | `~/.codebuddy/skills/` | `.codebuddy/skills/` |
 | 腾讯 WorkBuddy | `~/.workbuddy/skills/` | `.workbuddy/skills/` |
 
-项目级安装：
+项目级 Codex 安装：
 
 ```bash
 npx baidu-transcript-export --scope project
 ```
+
+如需尝试其他安装入口，必须显式指定 `--agent`；例如 `--agent all`。这些入口不代表对应 Agent 具备可用的 macOS 桌面控制能力。
 
 预览目标而不写入文件：
 
@@ -135,4 +139,4 @@ npm run check
 
 ## 标准与兼容性
 
-技能目录遵循 [Agent Skills 规范](https://agentskills.io/specification)：以 `SKILL.md` 为入口，并按需携带 `scripts/` 与 `assets/`。国内适配复用了已发布项目 `@oydxxx/compound-knowledge` 对 WorkBuddy/CodeBuddy、TRAE SOLO 和通用 Agents 的真实安装经验，并补充 Qwen Code、iFlow CLI、Qoder 与 Kimi Code CLI 的原生技能目录。安装器同时写入各 Agent 的发现目录，以降低不同版本之间的发现差异。
+技能目录遵循 [Agent Skills 规范](https://agentskills.io/specification)：以 `SKILL.md` 为入口，并按需携带 `scripts/` 与 `assets/`。当前只有 Codex Desktop 的完整桌面自动化路径属于正式支持；其他 Agent 目录仅提供实验性安装入口，必须自行验证宿主的桌面控制能力。

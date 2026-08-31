@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { internals } from "../skill/scripts/baidu-transcript-batch.mjs";
+import { internals, validateRuntime } from "../skill/scripts/baidu-transcript-batch.mjs";
 
 const playerState = `
 5 container 09 测试视频 .mp4
@@ -32,5 +32,14 @@ assert.equal(internals.hasTranscriptFrame("aidraft?fsid=123"), true);
 assert.equal(internals.hasTranscriptGenerating("文稿生成中，预计需要 5-20 分钟"), true);
 assert.equal(internals.hasExportConfirmation("正在导出至视频所在文件夹"), true);
 
-console.log("All tests passed.");
+const fakeSky = { get_app_state() {}, click() {} };
+assert.deepEqual(
+  validateRuntime({ sky: fakeSky, sharp() {}, app: "com.baidu.BaiduNetdisk-mac" }, { platform: "darwin" }),
+  { ok: true, platform: "darwin", app: "com.baidu.BaiduNetdisk-mac" },
+);
+assert.throws(
+  () => validateRuntime({ sky: fakeSky, sharp() {} }, { platform: "linux" }),
+  /运行前检查未通过.*macOS/,
+);
 
+console.log("All tests passed.");

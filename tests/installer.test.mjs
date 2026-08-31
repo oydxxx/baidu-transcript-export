@@ -29,7 +29,7 @@ try {
     cwd: root,
   });
   assert.equal(dryRun.status, 0, dryRun.stderr);
-  assert.equal((dryRun.stdout.match(/\(dry-run\)/g) ?? []).length, 13);
+  assert.equal((dryRun.stdout.match(/\(dry-run\)/g) ?? []).length, 1);
 
   const chinaDryRun = spawnSync(process.execPath, [bin.pathname, "--agent", "cn", "--dry-run"], {
     encoding: "utf8",
@@ -44,7 +44,7 @@ try {
 
   const allHome = join(root, "all-home");
   await mkdir(allHome);
-  const allAgents = spawnSync(process.execPath, [bin.pathname], {
+  const allAgents = spawnSync(process.execPath, [bin.pathname, "--agent", "all"], {
     encoding: "utf8",
     env: { ...process.env, HOME: allHome },
   });
